@@ -245,18 +245,7 @@ class issuer {
      * @return string
      */
     private static function normalize_idtype(string $value, string $fallback): string {
-        $normalized = \core_text::strtolower(trim($value));
-        $normalized = str_replace(['á', 'é', 'í', 'ó', 'ú'], ['a', 'e', 'i', 'o', 'u'], $normalized);
-
-        $aliases = [
-            '1' => '1',
-            'cc' => '1',
-            'cedula' => '1',
-            'cedula de ciudadania' => '1',
-            'cédula de ciudadanía' => '1',
-        ];
-
-        return $aliases[$normalized] ?? $fallback;
+        return idtype::normalize($value, $fallback);
     }
 
     /**

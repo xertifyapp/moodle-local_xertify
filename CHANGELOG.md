@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.2 - 2026-12-11
+
+- Recognizes more learner document types from the `idtype` profile field: passport (`PP`, `Pasaporte`), foreign ID (`CE`), identity card (`TI`), civil registry (`RC`), `PPT` and `PEP`, in addition to `CC`.
+- Ignores case, accents, dots and extra spaces in that field; unrecognized values still keep the course document type.
+- No database, settings or language string changes.
+
 ## 1.1.1 - 2026-10-21 (release candidate)
 
 - Meets Moodle Marketplace packaging policy by distributing English strings only.

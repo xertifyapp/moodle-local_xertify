@@ -22,15 +22,15 @@ Xertify Certificates is a Moodle local plugin that issues Xertify digital certif
 ## Requirements
 
 - Moodle 4.1–5.2; validated with the latest stable patches in the compatibility matrix.
-- Xertify Certificates 1.1.1, plugin build `2026102100`.
+- Xertify Certificates 1.1.2, plugin build `2026121100`.
 - PHP version supported by the installed Moodle release.
 - Outbound HTTPS access from Moodle to the configured Xertify API endpoint.
 - A Xertify account, API token, group ID, and template ID.
 
 ## Installation and optional activity
 
-1. Install or update **Xertify Certificates (`local_xertify`) 1.1.1** first.
-   Upload `local_xertify_1.1.1.zip` in **Site administration > Plugins > Install plugins**
+1. Install or update **Xertify Certificates (`local_xertify`) 1.1.2** first.
+   Upload `local_xertify_1.1.2.zip` in **Site administration > Plugins > Install plugins**
    and complete Moodle's upgrade. For manual installation, extract `xertify/`
    into `local/` before Moodle 5.1 or `public/local/` in Moodle 5.1 and later.
 2. To provide a certificate activity, install the separate
@@ -54,7 +54,7 @@ integration settings. Existing courses do not gain activities automatically.
 
 1. Back up Moodle files, moodledata and the database according to the site's
    administration policy.
-2. Replace/update `local_xertify` 1.0.3 with 1.1.1 and complete Moodle's upgrade.
+2. Replace/update `local_xertify` 1.0.3 with 1.1.2 and complete Moodle's upgrade.
 3. Verify the existing course integration and certificate associations.
 4. Install `mod_xertifycertificate` 1.0.1 after the local upgrade succeeds.
 5. Add the activity to each course where teachers want it available.
@@ -98,6 +98,22 @@ The document number is resolved from the first available value in this order:
 3. Custom profile field `documento`.
 4. Custom profile field `idnum`.
 5. Custom profile field `numdoc`.
+
+The document type is the course **Document type**. When the learner has a custom
+profile field with short name `idtype`, a recognized value overrides it (case,
+accents, dots and extra spaces are ignored):
+
+| Profile value | Xertify document type |
+| --- | --- |
+| `CC`, `Cédula`, `Cédula de ciudadanía`, `1` | `1` Cédula de ciudadanía |
+| `PP`, `PA`, `Pasaporte`, `Passport`, `2` | `2` Pasaporte |
+| `CE`, `Cédula de extranjería`, `3` | `3` Cédula de extranjería |
+| `TI`, `Tarjeta de identidad`, `555` | `555` Tarjeta de identidad |
+| `RC`, `Registro civil`, `556` | `556` Registro civil |
+| `PPT`, `Permiso por protección temporal`, `564` | `564` Permiso por protección temporal |
+| `PEP`, `Permiso especial de permanencia`, `565` | `565` Permiso especial de permanencia |
+
+Any other value keeps the course document type.
 
 ## Dynamic Data
 
