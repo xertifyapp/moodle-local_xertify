@@ -35,6 +35,7 @@ $string['privacy:metadata:xertify_api:idtype'] = 'The recipient document type.';
 $string['privacy:metadata:xertify_api:idnum'] = 'The recipient document number.';
 $string['privacy:metadata:xertify_api:phone'] = 'The recipient phone number, when available.';
 $string['privacy:metadata:xertify_api:course'] = 'Course data used in certificate dynamic fields.';
+$string['privacy:metadata:xertify_api:coursedates'] = 'The recipient enrolment date and course completion date.';
 $string['privacy:metadata:xertify_api:profilefields'] = 'Custom profile fields used as certificate dynamic fields.';
 $string['privacy:metadata:local_xertify_issue'] = 'Stores Xertify certificate issuing attempts for audit and troubleshooting.';
 $string['privacy:metadata:local_xertify_issue:courseid'] = 'The Moodle course related to the issuing attempt.';

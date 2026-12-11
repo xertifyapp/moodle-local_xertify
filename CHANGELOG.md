@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.1.3 - 2026-12-11
+
+- Sends Moodle course custom fields to Xertify as dynamic data, by short name and with a `course_` prefix (for example `intensidad` and `course_intensidad`). Date fields are formatted as `3 de noviembre de 2026`.
+- Adds per-learner dates `fechainicio` (enrolment date) and `fechafin` (course completion date), formatted as `3 de noviembre de 2026`.
+- Course custom fields never replace automatic values or learner profile fields; course dynamic data (`key=value`) still overrides everything, so existing configurations are unchanged.
+- Issuing continues normally if course custom fields cannot be read.
+- No database or settings changes; adds one privacy metadata string.
+
 ## 1.1.2 - 2026-12-11
 
 - Recognizes more learner document types from the `idtype` profile field: passport (`PP`, `Pasaporte`), foreign ID (`CE`), identity card (`TI`), civil registry (`RC`), `PPT` and `PEP`, in addition to `CC`.

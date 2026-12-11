@@ -195,6 +195,8 @@ class issuer {
             'studentEmail' => $user->email,
             'completionDate' => userdate($eventtime, get_string('strftimedatefullshort')),
             'completionTimestamp' => (string)$eventtime,
+            'fechainicio' => self::spanish_date(self::get_learner_start($course, $user, $eventtime)),
+            'fechafin' => self::spanish_date($eventtime),
         ];
 
         foreach ($profilefields as $key => $value) {
@@ -203,6 +205,8 @@ class issuer {
                 $data['profile_' . $key] = $value;
             }
         }
+
+        $data = course_fields::merge($data, self::get_course_custom_fields($course));
 
         foreach (self::parse_course_dynamic_data((string)($courseconfig->dynamicdata ?? '')) as $key => $value) {
             $data[$key] = $value;
@@ -276,6 +280,95 @@ class issuer {
             if (strpos($key, 'profile_field_') === 0 && is_scalar($value)) {
                 $fields[substr($key, 14)] = self::clean_profile_value((string)$value);
             }
+        }
+        return $fields;
+    }
+
+    /**
+     * Format a timestamp as "3 de noviembre de 2026" in the site's time zone.
+     *
+     * @param int $timestamp Unix timestamp.
+     * @return string
+     */
+    private static function spanish_date(int $timestamp): string {
+        return course_fields::spanish_date(
+            (int)userdate($timestamp, '%d'),
+            (int)userdate($timestamp, '%m'),
+            (int)userdate($timestamp, '%Y')
+        );
+    }
+
+    /**
+     * When the learner started the course: the earliest enrolment in the course.
+     *
+     * Uses the enrolment start date when set, otherwise the date the enrolment was created.
+     *
+     * @param \stdClass $course Moodle course record.
+     * @param \stdClass $user Moodle user record.
+     * @param int $eventtime Course completion time.
+     * @return int
+     */
+    private static function get_learner_start(\stdClass $course, \stdClass $user, int $eventtime): int {
+        global $DB;
+
+        $enrolment = 0;
+        try {
+            $enrolment = (int)$DB->get_field_sql(
+                'SELECT MIN(CASE WHEN ue.timestart > 0 THEN ue.timestart ELSE ue.timecreated END)
+                   FROM {user_enrolments} ue
+                   JOIN {enrol} e ON e.id = ue.enrolid
+                  WHERE ue.userid = :userid AND e.courseid = :courseid',
+                ['userid' => $user->id, 'courseid' => $course->id]
+            );
+        } catch (\Throwable $e) {
+            debugging('local_xertify: learner start date could not be read: ' . $e->getMessage(), DEBUG_DEVELOPER);
+        }
+
+        return course_fields::pick_start($enrolment, $eventtime);
+    }
+
+    /**
+     * Load the course custom fields (Site administration > Courses > Course custom fields).
+     *
+     * Date fields are sent as "3 de noviembre de 2026"; other fields as plain text.
+     * Any failure is ignored so that issuing never depends on custom fields.
+     *
+     * @param \stdClass $course Moodle course record.
+     * @return array shortname => plain text value
+     */
+    private static function get_course_custom_fields(\stdClass $course): array {
+        $fields = [];
+        try {
+            $handler = \core_course\customfield\course_handler::create();
+            foreach ($handler->get_instance_data((int)$course->id, true) as $instance) {
+                $field = $instance->get_field();
+                $shortname = (string)$field->get('shortname');
+                $value = $instance->get_value();
+                if ($shortname === '' || $value === null || $value === '') {
+                    continue;
+                }
+
+                if ((string)$field->get('type') === 'date') {
+                    $timestamp = (int)$value;
+                    if ($timestamp <= 0) {
+                        continue;
+                    }
+                    $text = course_fields::spanish_date(
+                        (int)userdate($timestamp, '%d'),
+                        (int)userdate($timestamp, '%m'),
+                        (int)userdate($timestamp, '%Y')
+                    );
+                } else {
+                    $text = self::clean_profile_value((string)$instance->export_value());
+                }
+
+                if ($text !== '') {
+                    $fields[$shortname] = $text;
+                }
+            }
+        } catch (\Throwable $e) {
+            debugging('local_xertify: course custom fields could not be read: ' . $e->getMessage(), DEBUG_DEVELOPER);
+            return [];
         }
         return $fields;
     }

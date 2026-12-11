@@ -22,15 +22,15 @@ Xertify Certificates is a Moodle local plugin that issues Xertify digital certif
 ## Requirements
 
 - Moodle 4.1–5.2; validated with the latest stable patches in the compatibility matrix.
-- Xertify Certificates 1.1.2, plugin build `2026121100`.
+- Xertify Certificates 1.1.3, plugin build `2026121101`.
 - PHP version supported by the installed Moodle release.
 - Outbound HTTPS access from Moodle to the configured Xertify API endpoint.
 - A Xertify account, API token, group ID, and template ID.
 
 ## Installation and optional activity
 
-1. Install or update **Xertify Certificates (`local_xertify`) 1.1.2** first.
-   Upload `local_xertify_1.1.2.zip` in **Site administration > Plugins > Install plugins**
+1. Install or update **Xertify Certificates (`local_xertify`) 1.1.3** first.
+   Upload `local_xertify_1.1.3.zip` in **Site administration > Plugins > Install plugins**
    and complete Moodle's upgrade. For manual installation, extract `xertify/`
    into `local/` before Moodle 5.1 or `public/local/` in Moodle 5.1 and later.
 2. To provide a certificate activity, install the separate
@@ -54,7 +54,7 @@ integration settings. Existing courses do not gain activities automatically.
 
 1. Back up Moodle files, moodledata and the database according to the site's
    administration policy.
-2. Replace/update `local_xertify` 1.0.3 with 1.1.2 and complete Moodle's upgrade.
+2. Replace/update `local_xertify` 1.0.3 with 1.1.3 and complete Moodle's upgrade.
 3. Verify the existing course integration and certificate associations.
 4. Install `mod_xertifycertificate` 1.0.1 after the local upgrade succeeds.
 5. Add the activity to each course where teachers want it available.
@@ -119,6 +119,21 @@ Any other value keeps the course document type.
 
 The plugin sends `dynamicData` as a flat JSON object. Moodle custom profile fields are included using their short name, and also with a `profile_` prefix for compatibility.
 Course administrators can also define course-level dynamic data in the course Xertify settings using one `key=value` pair per line.
+
+Moodle course custom fields (**Site administration > Courses > Course custom fields**) are
+also included using their short name and with a `course_` prefix. Date fields are sent as
+`3 de noviembre de 2026`; other fields as plain text. A course custom field never replaces an
+automatic value (`curso`, `dia`, `mes`, `anio`, ...) or a learner profile field with the same
+short name; use the `course_` key in that case.
+
+Each learner also gets two automatic dates, written as `3 de noviembre de 2026`:
+
+- `fechainicio`: the learner's enrolment date in the course (enrolment start date, or the
+  date the enrolment was created).
+- `fechafin`: the date Moodle marked the course as completed (same day as `dia`/`mes`/`anio`).
+
+Precedence, from lowest to highest: automatic values, learner profile fields, course custom
+fields, course dynamic data (`key=value` lines always win).
 
 Example:
 

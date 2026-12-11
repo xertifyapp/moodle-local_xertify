@@ -50,6 +50,7 @@ class provider implements
             'phone' => 'privacy:metadata:xertify_api:phone',
             'course' => 'privacy:metadata:xertify_api:course',
             'profilefields' => 'privacy:metadata:xertify_api:profilefields',
+            'coursedates' => 'privacy:metadata:xertify_api:coursedates',
         ], 'privacy:metadata:xertify_api');
 
         $collection->add_database_table('local_xertify_issue', [
